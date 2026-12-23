@@ -71,16 +71,32 @@ const LOCALES = Object.freeze({
   },
 });
 
+/**
+ * Format a number as a two-digit zero-padded string.
+ * @param {number} n
+ * @returns {string}
+ */
 function pad2(n) {
   return String(n).padStart(2, '0');
 }
 
+/**
+ * Join a list of strings into a natural-language list using the locale's conjunction.
+ * @param {string[]} items
+ * @param {string} andWord
+ * @returns {string}
+ */
 function joinList(items, andWord) {
   if (items.length <= 1) return items[0] ?? '';
   if (items.length === 2) return `${items[0]} ${andWord} ${items[1]}`;
   return `${items.slice(0, -1).join(', ')}, ${andWord} ${items[items.length - 1]}`;
 }
 
+/**
+ * Check whether an array of at least three sorted integers forms a contiguous sequence.
+ * @param {number[]} values
+ * @returns {boolean}
+ */
 function isContiguous(values) {
   if (values.length < 3) return false;
   for (let i = 1; i < values.length; i++) {
@@ -89,11 +105,23 @@ function isContiguous(values) {
   return true;
 }
 
+/**
+ * Extract the integer step from a wildcard step expression (e.g. `*\/5`), or return null.
+ * @param {string} raw
+ * @returns {number | null}
+ */
 function extractStep(raw) {
   const match = /^\*\/(\d+)$/.exec(raw);
   return match ? Number.parseInt(match[1], 10) : null;
 }
 
+/**
+ * Format numeric cron values as a range or conjunction list using localized display names.
+ * @param {number[]} values
+ * @param {string[]} names
+ * @param {typeof LOCALES[keyof typeof LOCALES]} strings
+ * @returns {string}
+ */
 function formatNamedValues(values, names, strings) {
   if (isContiguous(values)) {
     return strings.through(names[values[0]], names[values[values.length - 1]]);
@@ -104,6 +132,12 @@ function formatNamedValues(values, names, strings) {
   );
 }
 
+/**
+ * Format numeric cron values as a range or conjunction list.
+ * @param {number[]} values
+ * @param {typeof LOCALES[keyof typeof LOCALES]} strings
+ * @returns {string}
+ */
 function formatNumericValues(values, strings) {
   if (isContiguous(values)) {
     return strings.through(String(values[0]), String(values[values.length - 1]));

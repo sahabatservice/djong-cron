@@ -261,6 +261,11 @@ export class CronScheduler {
     };
   }
 
+  /**
+   * Build a public metrics snapshot object for a single job.
+   * @param {object} job
+   * @returns {{ name: string, runs: number, failures: number, skippedOverlaps: number, lastDurationMs: number | null, nextRun: Date | null, paused: boolean, running: boolean }}
+   */
   _formatJobMetrics(job) {
     return {
       name: job.name,
@@ -274,6 +279,11 @@ export class CronScheduler {
     };
   }
 
+  /**
+   * Look up a registered job by name, throwing an error if it does not exist.
+   * @param {string} name
+   * @returns {object}
+   */
   _getJobOrThrow(name) {
     const job = this._jobs.get(name);
     if (!job) {
@@ -282,6 +292,10 @@ export class CronScheduler {
     return job;
   }
 
+  /**
+   * Cancel any active timer on a job and clear its timer handle.
+   * @param {object} job
+   */
   _clearJobTimer(job) {
     if (job.timer !== null) {
       clearTimeout(job.timer);
@@ -289,6 +303,11 @@ export class CronScheduler {
     }
   }
 
+  /**
+   * Compute a job's next execution time after `fromDate` and schedule its timer wakeup.
+   * @param {object} job
+   * @param {Date} fromDate
+   */
   _armJob(job, fromDate) {
     this._clearJobTimer(job);
     if (!this._running || job.paused || !this._jobs.has(job.name)) {
@@ -305,6 +324,11 @@ export class CronScheduler {
     this._scheduleWakeup(job, next);
   }
 
+  /**
+   * Schedule a timer to fire at `targetDate` (chaining long delays beyond `MAX_TIMEOUT_MS`) with optional jitter.
+   * @param {object} job
+   * @param {Date} targetDate
+   */
   _scheduleWakeup(job, targetDate) {
     const now = Date.now();
     const remaining = targetDate.getTime() - now;
@@ -335,6 +359,10 @@ export class CronScheduler {
     }, delay);
   }
 
+  /**
+   * Wait for an available global concurrency slot, returning false if the scheduler is stopping.
+   * @returns {Promise<boolean>}
+   */
   async _acquireConcurrencySlot() {
     if (this._activeCount < this._concurrency) {
       this._activeCount += 1;
@@ -350,6 +378,9 @@ export class CronScheduler {
     return true;
   }
 
+  /**
+   * Release a global concurrency slot and wake the next queued job if the scheduler is active.
+   */
   _releaseConcurrencySlot() {
     this._activeCount = Math.max(0, this._activeCount - 1);
     if (this._waitQueue.length > 0 && !this._stopping) {
@@ -358,6 +389,11 @@ export class CronScheduler {
     }
   }
 
+  /**
+   * Sleep for `ms` milliseconds using a tracked timer that is cleared when `stop()` is called.
+   * @param {number} ms
+   * @returns {Promise<void>}
+   */
   _sleepAbortable(ms) {
     return new Promise((resolve) => {
       if (this._stopping || ms <= 0) {
@@ -372,6 +408,13 @@ export class CronScheduler {
     });
   }
 
+  /**
+   * Execute a job handler with overlap protection, concurrency limiting, retries with backoff, and metrics tracking.
+   * @param {object} job
+   * @param {Date} scheduledAt
+   * @param {boolean} manual
+   * @returns {Promise<unknown>}
+   */
   _executeJob(job, scheduledAt, manual) {
     if (!job.allowOverlap && job.runningCount > 0) {
       job.skippedOverlaps += 1;
