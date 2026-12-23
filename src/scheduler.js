@@ -234,7 +234,7 @@ export class CronScheduler {
     let skippedOverlaps = 0;
     let lastDurationMs = null;
     let earliestNextRun = null;
-    const jobs = {};
+    const jobs = Object.create(null);
 
     for (const job of this._jobs.values()) {
       const m = this._formatJobMetrics(job);
