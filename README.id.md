@@ -1,5 +1,7 @@
 # @djong/cron
 
+[![npm](https://img.shields.io/npm/v/%40djong%2Fcron?style=flat-square&color=CB3837)](https://www.npmjs.com/package/@djong/cron)
+
 [English](./README.md)
 
 Pustaka parser, penjelas jadwal, dan penjadwal tugas cron berbasis zona waktu IANA tanpa dependensi eksternal untuk Node.js (`>=22.0.0`). Menggunakan `Intl.DateTimeFormat` bawaan JavaScript untuk seluruh perhitungan zona waktu.
@@ -16,6 +18,8 @@ Pustaka parser, penjelas jadwal, dan penjadwal tugas cron berbasis zona waktu IA
 - Dilengkapi deklarasi tipe TypeScript lengkap.
 
 ## Instalasi
+
+Instal dari [npm](https://www.npmjs.com/package/@djong/cron):
 
 ```bash
 npm install @djong/cron

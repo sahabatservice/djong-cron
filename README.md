@@ -1,5 +1,7 @@
 # @djong/cron
 
+[![npm](https://img.shields.io/npm/v/%40djong%2Fcron?style=flat-square&color=CB3837)](https://www.npmjs.com/package/@djong/cron)
+
 [Bahasa Indonesia](./README.id.md)
 
 Zero-dependency, timezone-aware cron expression parser, explainer, and job scheduler for Node.js (`>=22.0.0`). Uses only built-in `Intl.DateTimeFormat` for IANA timezone calculations.
@@ -16,6 +18,8 @@ Zero-dependency, timezone-aware cron expression parser, explainer, and job sched
 - Full TypeScript type definitions included.
 
 ## Installation
+
+Install from [npm](https://www.npmjs.com/package/@djong/cron):
 
 ```bash
 npm install @djong/cron
